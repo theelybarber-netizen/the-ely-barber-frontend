@@ -51,6 +51,7 @@ export const api = {
   getWhatsappLink: (id, token) => request(`/appointments/${id}/whatsapp-link`, { token }),
   setBarberPassword: (id, password, token) => request(`/barbers/${id}/account`, { method: "POST", body: { password }, token }),
   getMyAppointments: (token) => request("/appointments/my", { token }),
+  getMyProductSales: (token) => request("/product-sales/my", { token }),
 
   getClients: (token) => request("/clients", { token }),
 

@@ -8,6 +8,9 @@ const DAY_LABELS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 export default function BarberAppointments() {
   const { user, logout } = useAuth();
   const [appointments, setAppointments] = useState([]);
+  const [productSales, setProductSales] = useState([]);
+  const [productSalesError, setProductSalesError] = useState("");
+  const [productSalesLoading, setProductSalesLoading] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [weekStart, setWeekStart] = useState(() => weekStartStr(todayStr()));
@@ -15,11 +18,30 @@ export default function BarberAppointments() {
 
   useEffect(() => {
     if (!user?.token || user.role !== "barber") return;
-    api
-      .getMyAppointments(user.token)
-      .then(setAppointments)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
+    let active = true;
+    setAppointments([]);
+    setProductSales([]);
+    setError("");
+    setProductSalesError("");
+    setLoading(true);
+    setProductSalesLoading(true);
+
+    api.getMyAppointments(user.token)
+      .then((data) => { if (active) setAppointments(data); })
+      .catch((e) => { if (active) setError(e.message); })
+      .finally(() => { if (active) setLoading(false); });
+
+    api.getMyProductSales(user.token)
+      .then((data) => {
+        if (!Array.isArray(data)) throw new Error("Respuesta de ventas invalida.");
+        if (active) setProductSales(data);
+      })
+      .catch((e) => {
+        if (active) setProductSalesError(e.message || "No se pudieron cargar las ventas.");
+      })
+      .finally(() => { if (active) setProductSalesLoading(false); });
+
+    return () => { active = false; };
   }, [user]);
 
   if (!user || user.role !== "barber") {
@@ -34,6 +56,10 @@ export default function BarberAppointments() {
 
   const byDate = {};
   appointments.forEach((a) => { (byDate[a.date] = byDate[a.date] || []).push(a); });
+  const productSalesByDate = {};
+  productSales.forEach((sale) => {
+    (productSalesByDate[sale.date] = productSalesByDate[sale.date] || []).push(sale);
+  });
   const activeCount = (d) => (byDate[d] || []).filter((a) => a.status !== "cancelada").length;
 
   const isPast = (d) => d < today; // solo para atenuar el estilo; ya no oculta ni bloquea el día
@@ -59,6 +85,9 @@ export default function BarberAppointments() {
   const shownDays = selected === "semana" ? weekDays : [selected]; // "Ver toda la semana" incluye también los días ya pasados
 
   const shownAppointments = shownDays.flatMap((d) => byDate[d] || []);
+  const shownProductSales = shownDays.flatMap((d) => productSalesByDate[d] || []);
+  const productSalesTotal = shownProductSales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
+  const productCommissionTotal = shownProductSales.reduce((sum, sale) => sum + Number(sale.commissionTotal || 0), 0);
 
   const completedAppointments = shownAppointments.filter(
     (a) => a.status === "completada"
@@ -66,15 +95,17 @@ export default function BarberAppointments() {
 
   const completedCuts = completedAppointments.length;
 
-  const totalSales = completedAppointments.reduce(
+  const serviceSalesTotal = completedAppointments.reduce(
     (sum, a) => sum + Number(a.total || 0),
     0
   );
+  const totalSales = serviceSalesTotal + productSalesTotal;
 
-  const totalCommission = completedAppointments.reduce(
+  const serviceCommissionTotal = completedAppointments.reduce(
     (sum, a) => sum + Number(a.commissionTotal || 0),
     0
   );
+  const totalCommission = serviceCommissionTotal + productCommissionTotal;
 
   const totalTips = completedAppointments.reduce(
     (sum, a) =>
@@ -121,6 +152,25 @@ export default function BarberAppointments() {
           </div>
         )}
       </div>
+      {!productSalesLoading && !productSalesError && (productSalesByDate[d] || []).length > 0 && (
+        <div style={{ marginTop: "1rem" }}>
+          <h4 style={{ color: "var(--gold-bright)", marginBottom: ".6rem" }}>Mis ventas de productos</h4>
+          <div style={{ display: "grid", gap: ".6rem" }}>
+            {(productSalesByDate[d] || []).map((sale) => (
+              <div key={sale._id} className="panel" style={{ padding: "1rem 1.1rem" }}>
+                <strong>{sale.productName || "Producto"}</strong>
+                <div style={{ color: "var(--muted)", fontSize: ".85rem", marginTop: ".3rem" }}>
+                  Cantidad: {sale.quantity}
+                  {" \u00b7 Venta: $"}{Number(sale.total || 0).toFixed(2)}
+                </div>
+                <div style={{ color: "var(--gold-bright)", fontSize: ".85rem", marginTop: ".3rem", fontWeight: 600 }}>
+                  {"Mi comisi\u00f3n: $"}{Number(sale.commissionTotal || 0).toFixed(2)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 
@@ -186,6 +236,12 @@ export default function BarberAppointments() {
       </div>
 
       {error && <p className="error-text">{error}</p>}
+      {productSalesError && (
+        <p className="error-text" role="alert">
+          No se pudieron cargar tus ventas de productos: {productSalesError}. Los totales quedan pendientes. Actualiza la pagina para volver a consultar.
+        </p>
+      )}
+      {productSalesLoading && <p>Cargando ventas de productos...</p>}
       {loading && <p>Cargando...</p>}
 
       {!loading && !error && (
@@ -215,7 +271,7 @@ export default function BarberAppointments() {
 
           <div className="panel" style={{ padding: "1rem", textAlign: "center" }}>
             <div style={{ color: "var(--muted)", fontSize: ".8rem" }}>
-              Ventas
+              Ventas (servicios + productos)
             </div>
             <strong
               style={{
@@ -225,7 +281,7 @@ export default function BarberAppointments() {
                 marginTop: ".25rem",
               }}
             >
-              ${totalSales.toFixed(2)}
+              {productSalesLoading ? "..." : productSalesError ? "No disponible" : "$" + totalSales.toFixed(2)}
             </strong>
           </div>
 
@@ -241,8 +297,12 @@ export default function BarberAppointments() {
                 marginTop: ".25rem",
               }}
             >
-              ${totalCommission.toFixed(2)}
+              {productSalesLoading ? "..." : productSalesError ? "No disponible" : "$" + totalCommission.toFixed(2)}
             </strong>
+            <div style={{ color: "var(--muted)", fontSize: ".75rem", marginTop: ".5rem", lineHeight: 1.6 }}>
+              Servicios: {"$" + serviceCommissionTotal.toFixed(2)}<br />
+              Productos: {productSalesLoading ? "Cargando..." : productSalesError ? "Pendiente" : "$" + productCommissionTotal.toFixed(2)}
+            </div>
           </div>
 
           <div className="panel" style={{ padding: "1rem", textAlign: "center" }}>
