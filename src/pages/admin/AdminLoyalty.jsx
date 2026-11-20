@@ -28,7 +28,6 @@ export default function AdminLoyalty() {
   const [form, setForm] = useState({
     name: "",
     phone: "",
-    stampsGoal: 10,
   });
 
   const loadClients = async () => {
@@ -91,14 +90,13 @@ export default function AdminLoyalty() {
         {
           name: form.name,
           phone: form.phone,
-          stampsGoal: Number(form.stampsGoal),
         },
         user.token
       );
 
       setClients((current) => [created, ...current]);
       setSelectedId(created._id);
-      setForm({ name: "", phone: "", stampsGoal: 10 });
+      setForm({ name: "", phone: "" });
       setMessage(`Tarjeta creada para ${created.name}.`);
 
       const digits = String(created.phone || form.phone || "").replace(/\D/g, "");
@@ -198,6 +196,52 @@ export default function AdminLoyalty() {
     }
   };
 
+  const redeemDiscount = async () => {
+    if (!selected || selected.discountStatus !== "pending") return;
+
+    const ok = window.confirm(
+      `¿Confirmas que ${selected.name} utilizara su descuento del 50%? La tarjeta se reiniciara.`
+    );
+    if (!ok) return;
+
+    try {
+      setWorking(true);
+      setError("");
+      setMessage("");
+
+      const updated = await api.redeemLoyaltyDiscount(selected._id, user.token);
+      replaceClient(updated);
+      setMessage(`Descuento del 50% registrado para ${selected.name}. Tarjeta reiniciada.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const declineDiscount = async () => {
+    if (!selected || selected.discountStatus !== "pending") return;
+
+    const ok = window.confirm(
+      `¿Confirmas que ${selected.name} no utilizara el descuento y continuara acumulando hasta el corte gratis?`
+    );
+    if (!ok) return;
+
+    try {
+      setWorking(true);
+      setError("");
+      setMessage("");
+
+      const updated = await api.declineLoyaltyDiscount(selected._id, user.token);
+      replaceClient(updated);
+      setMessage(`${selected.name} rechazo el descuento y conserva sus cinco sellos.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const deleteClient = async () => {
     if (!selected) return;
 
@@ -276,16 +320,6 @@ export default function AdminLoyalty() {
             required
           />
 
-          <input
-            type="number"
-            min="1"
-            value={form.stampsGoal}
-            title="Visitas necesarias para completar la tarjeta"
-            onChange={(e) =>
-              setForm({ ...form, stampsGoal: e.target.value })
-            }
-            required
-          />
 
           <button
             type="submit"
@@ -384,9 +418,9 @@ export default function AdminLoyalty() {
                   }).map((_, index) => {
                     const number = index + 1;
                     const active = index < selected.stamps;
-                    const prize =
-                      number === 5 ||
-                      number === selected.stampsGoal;
+                    const freeCutPrize = number === selected.stampsGoal;
+                    const discountPrize = number === 5 && !freeCutPrize;
+                    const prize = freeCutPrize || discountPrize;
 
                     return (
                       <div
@@ -400,16 +434,20 @@ export default function AdminLoyalty() {
                       >
                         {prize ? (
                           <>
-                            {active && (
+                            {freeCutPrize && active && (
                               <span style={styles.giftIcon}>{"\uD83C\uDF81"}</span>
                             )}
                             <span style={active ? styles.prizeSmallWon : styles.prizeSmall}>
-                              {active ? "\u00A1FELICIDADES!" : "FELICIDADES"}
+                              {freeCutPrize
+                                ? (active ? "\u00A1FELICIDADES!" : "PREMIO")
+                                : "VISITA 5"}
                             </span>
                             <strong style={active ? styles.prizeBigWon : styles.prizeBig}>
-                              CORTE
-                              <br />
-                              GRATIS
+                              {freeCutPrize ? (
+                                <>CORTE<br />GRATIS</>
+                              ) : (
+                                <>50%<br />OFF</>
+                              )}
                             </strong>
                           </>
                         ) : active ? (
@@ -442,6 +480,35 @@ export default function AdminLoyalty() {
                       Citas: {PHONE}
                     </span>
 
+                    {selected.discountStatus === "pending" && (
+                      <div style={{ marginTop: 12, padding: 12, border: "1px solid #d6a94f", borderRadius: 10, color: "#f5d77a", textAlign: "center" }}>
+                        <strong>DESCUENTO DEL 50% PENDIENTE</strong>
+                        <p style={{ margin: "6px 0 10px", fontSize: 13 }}>Confirma la decision del cliente para continuar.</p>
+                        <button
+                          type="button"
+                          onClick={redeemDiscount}
+                          disabled={working}
+                          style={{ ...styles.rewardButton, marginBottom: 8 }}
+                        >
+                          APLICAR 50% Y REINICIAR
+                        </button>
+                        <button
+                          type="button"
+                          onClick={declineDiscount}
+                          disabled={working}
+                          style={styles.secondaryButton}
+                        >
+                          NO USAR DESCUENTO Y CONTINUAR
+                        </button>
+                      </div>
+                    )}
+
+                    {selected.discountStatus === "declined" && (
+                      <div style={{ marginTop: 10, color: "#f5d77a", fontSize: 13, textAlign: "center" }}>
+                        DESCUENTO RECHAZADO: conserva sus sellos y continua hasta el corte gratis.
+                      </div>
+                    )}
+
                     {selected.rewardsAvailable > 0 && (
                       <button
                         type="button"
@@ -449,7 +516,7 @@ export default function AdminLoyalty() {
                         disabled={working}
                         style={styles.rewardButton}
                       >
-                        REINICIAR TARJETA
+                        CANJEAR CORTE GRATIS Y REINICIAR
                       </button>
                     )}
                   </div>

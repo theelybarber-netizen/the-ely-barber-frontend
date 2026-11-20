@@ -101,6 +101,12 @@ export const api = {
   redeemLoyaltyReward: (id, token) =>
     request(`/loyalty/${id}/redeem`, { method: "POST", token }),
 
+  redeemLoyaltyDiscount: (id, token) =>
+    request(`/loyalty/${id}/discount/redeem`, { method: "POST", token }),
+
+  declineLoyaltyDiscount: (id, token) =>
+    request(`/loyalty/${id}/discount/decline`, { method: "POST", token }),
+
   getLoyaltyCard: (publicCode) =>
     request(`/loyalty/card/${publicCode}`),
 

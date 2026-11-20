@@ -1,4 +1,4 @@
-import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
+﻿import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api";
@@ -64,7 +64,7 @@ export default function LoyaltyCard() {
             <h1 style={styles.title}>TARJETA DE FIDELIDAD</h1>
 
             <div style={styles.subtitle}>
-              ACUMULA VISITAS Y OBT{"\u00C9"}N CORTES GRATIS
+              VISITA 5: 50% DE DESCUENTO {"\u00B7"} VISITA 10: CORTE GRATIS
             </div>
           </div>
 
@@ -89,11 +89,26 @@ export default function LoyaltyCard() {
           </div>
         )}
 
+        {card.discountStatus === "pending" && (
+          <div style={{ margin: "14px 0", padding: 12, border: `1px solid ${gold}`, borderRadius: 10, color: lightGold, textAlign: "center" }}>
+            <strong>TIENES 50% DE DESCUENTO DISPONIBLE</strong>
+            <div style={{ marginTop: 5, fontSize: 13 }}>Pregunta en The Ely Barber para registrar si deseas utilizarlo o continuar acumulando visitas.</div>
+          </div>
+        )}
+
+        {card.discountStatus === "declined" && (
+          <div style={{ margin: "14px 0", padding: 12, border: `1px solid ${gold}`, borderRadius: 10, color: lightGold, textAlign: "center" }}>
+            CONTINUAS ACUMULANDO TUS VISITAS PARA OBTENER EL CORTE GRATIS.
+          </div>
+        )}
+
         <div style={styles.stampGrid}>
           {Array.from({ length: goal }).map((_, index) => {
             const number = index + 1;
             const active = index < stamps;
-            const prize = number === 5 || number === goal;
+            const freeCutPrize = number === goal;
+            const discountPrize = number === 5 && !freeCutPrize;
+            const prize = freeCutPrize || discountPrize;
 
             return (
               <div
@@ -107,18 +122,22 @@ export default function LoyaltyCard() {
               >
                 {prize ? (
                   <>
-                    <div className="loyalty-public-prize-gift" style={styles.giftIcon}>
-                      {"\uD83C\uDF81"}
-                    </div>
+                    {freeCutPrize && (
+                      <div className="loyalty-public-prize-gift" style={styles.giftIcon}>
+                        {"\uD83C\uDF81"}
+                      </div>
+                    )}
 
                     <div className="loyalty-public-prize-congrats" style={active ? styles.prizeSmallWon : styles.prizeSmall}>
-                      {"\u00A1"}FELICIDADES!
+                      {freeCutPrize ? "\u00A1FELICIDADES!" : "VISITA 5"}
                     </div>
 
                     <div className="loyalty-public-prize-cut" style={active ? styles.prizeBigWon : styles.prizeBig}>
-                      CORTE
-                      <br />
-                      GRATIS
+                      {freeCutPrize ? (
+                        <>CORTE<br />GRATIS</>
+                      ) : (
+                        <>50%<br />OFF</>
+                      )}
                     </div>
                   </>
                 ) : active ? (
@@ -192,7 +211,7 @@ export default function LoyaltyCard() {
             rel="noopener noreferrer"
             style={styles.contactButton}
           >
-            CÓMO LLEGAR
+            CÃ“MO LLEGAR
           </a>
         </div>
       </main>
