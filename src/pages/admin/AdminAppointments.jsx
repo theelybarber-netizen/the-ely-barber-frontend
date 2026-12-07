@@ -309,7 +309,6 @@ export default function AdminAppointments() {
           </select>
         </div>
       </div>
-
       {error && <p className="error-text" style={{ marginTop: 0 }}>{error}</p>}
       {loading && <p>Cargando...</p>}
 

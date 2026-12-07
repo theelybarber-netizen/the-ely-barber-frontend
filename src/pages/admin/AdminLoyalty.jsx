@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../api";
@@ -22,6 +22,8 @@ export default function AdminLoyalty() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -121,6 +123,37 @@ export default function AdminLoyalty() {
     }
   };
 
+  const saveClientName = async () => {
+    if (!selected) return;
+
+    const name = nameDraft.trim();
+
+    if (!name) {
+      setError("El nombre del cliente es obligatorio.");
+      return;
+    }
+
+    try {
+      setWorking(true);
+      setError("");
+      setMessage("");
+
+      const updated = await api.updateLoyaltyClient(
+        selected._id,
+        { name },
+        user.token
+      );
+
+      replaceClient(updated);
+      setEditingName(false);
+      setMessage(`Nombre actualizado para ${updated.name}.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const addStamp = async () => {
     if (!selected) return;
 
@@ -200,7 +233,7 @@ export default function AdminLoyalty() {
     if (!selected || selected.discountStatus !== "pending") return;
 
     const ok = window.confirm(
-      `¿Confirmas que ${selected.name} utilizara su descuento del 50%? La tarjeta se reiniciara.`
+      `Â¿Confirmas que ${selected.name} utilizara su descuento del 50%? La tarjeta se reiniciara.`
     );
     if (!ok) return;
 
@@ -223,7 +256,7 @@ export default function AdminLoyalty() {
     if (!selected || selected.discountStatus !== "pending") return;
 
     const ok = window.confirm(
-      `¿Confirmas que ${selected.name} no utilizara el descuento y continuara acumulando hasta el corte gratis?`
+      `Â¿Confirmas que ${selected.name} no utilizara el descuento y continuara acumulando hasta el corte gratis?`
     );
     if (!ok) return;
 
@@ -234,7 +267,7 @@ export default function AdminLoyalty() {
 
       const updated = await api.declineLoyaltyDiscount(selected._id, user.token);
       replaceClient(updated);
-      setMessage(`${selected.name} rechazo el descuento y conserva sus cinco sellos.`);
+      setMessage(`${selected.name} rechazo el descuento y conserva sus ${updated.stamps} sellos.`);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -419,7 +452,7 @@ export default function AdminLoyalty() {
                     const number = index + 1;
                     const active = index < selected.stamps;
                     const freeCutPrize = number === selected.stampsGoal;
-                    const discountPrize = number === 5 && !freeCutPrize;
+                    const discountPrize = number === 5 && !freeCutPrize && selected.discountActive && Number(selected.rewardsAvailable || 0) === 0;
                     const prize = freeCutPrize || discountPrize;
 
                     return (
@@ -464,9 +497,58 @@ export default function AdminLoyalty() {
 
                 <div className="loyalty-card-info" style={styles.cardInfo}>
                   <div style={styles.customer}>
-                    <strong style={styles.customerName}>
-                      {selected.name}
-                    </strong>
+                    {editingName ? (
+  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", width: "100%" }}>
+    <input
+      type="text"
+      value={nameDraft}
+      onChange={(e) => setNameDraft(e.target.value)}
+      placeholder="Nombre del cliente"
+      disabled={working}
+      style={{
+        padding: "0.65rem",
+        borderRadius: "8px",
+        border: "1px solid #b99a45",
+        background: "#181818",
+        color: "#fff",
+        flex: "1",
+        minWidth: "150px",
+      }}
+    />
+    <button type="button" onClick={saveClientName} disabled={working}>
+      Guardar
+    </button>
+    <button
+      type="button"
+      onClick={() => {
+        setEditingName(false);
+        setNameDraft(selected.name);
+        setError("");
+      }}
+      disabled={working}
+    >
+      Cancelar
+    </button>
+  </div>
+) : (
+  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.65rem" }}>
+    <strong style={styles.customerName}>
+      {selected.name}
+    </strong>
+    <button
+      type="button"
+      onClick={() => {
+        setNameDraft(selected.name || "");
+        setEditingName(true);
+        setError("");
+        setMessage("");
+      }}
+      disabled={working}
+    >
+      Editar nombre
+    </button>
+  </div>
+)}
 
                     <span style={styles.customerPhone}>
                       {selected.phone}
@@ -479,6 +561,71 @@ export default function AdminLoyalty() {
                     <span style={styles.bookingPhone}>
                       Citas: {PHONE}
                     </span>
+
+                    <section
+  style={{
+    width: "100%",
+    marginTop: 14,
+    padding: 12,
+    border: "1px solid #3b2b12",
+    borderRadius: 10,
+    background: "#101010",
+    boxSizing: "border-box",
+  }}
+>
+  <h4 style={{ color: "#f5d77a", margin: "0 0 10px", fontSize: 14, letterSpacing: "0.06em" }}>
+    HISTORIAL DE VISITAS
+  </h4>
+
+  {(() => {
+    const visits = (selected.history || [])
+      .filter((item) => item.action === "stamp_added")
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+    if (visits.length === 0) {
+      return (
+        <p style={{ color: "#b8b8b8", fontSize: 12, margin: 0 }}>
+          No hay fechas de visitas registradas.
+        </p>
+      );
+    }
+
+    return visits.map((item, index) => {
+      const date = item.createdAt ? new Date(item.createdAt) : null;
+      const dateLabel = date && !Number.isNaN(date.getTime())
+        ? new Intl.DateTimeFormat("es-MX", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "America/Cancun",
+          }).format(date)
+        : "Fecha anterior no registrada";
+
+      return (
+        <div
+          key={item._id || `${item.createdAt}-${index}`}
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+            padding: 8,
+            marginTop: 6,
+            borderRadius: 7,
+            background: index === 0 ? "#292111" : "#181818",
+          }}
+        >
+          <strong style={{ color: "#f5d77a", fontSize: 12 }}>
+            {item.visitNumber ? `Visita ${item.visitNumber}` : "Visita registrada"}
+            {index === 0 ? " - ULTIMA" : ""}
+          </strong>
+          <span style={{ color: "#c8c8c8", fontSize: 11, textAlign: "right" }}>
+            {dateLabel}
+          </span>
+        </div>
+      );
+    });
+  })()}
+</section>
 
                     {selected.discountStatus === "pending" && (
                       <div style={{ marginTop: 12, padding: 12, border: "1px solid #d6a94f", borderRadius: 10, color: "#f5d77a", textAlign: "center" }}>
@@ -1104,3 +1251,5 @@ const styles = {
     textAlign: "center",
   },
 };
+
+

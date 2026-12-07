@@ -14,7 +14,7 @@ export default function Navbar() {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header style={styles.header}>
+    <header className="site-header" style={styles.header}>
       <div className="container" style={styles.inner}>
         <Link to="/" className="navbar-brand">
           <img src="/logo.png" alt="The Ely Barber" className="navbar-logo" />
@@ -137,3 +137,4 @@ const styles = {
     color: "var(--gold)",
   },
 };
+

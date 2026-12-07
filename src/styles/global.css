@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --navy-deep: #0d0d0d;
   --navy-panel: #171717;
   --navy-line: #262626;
@@ -224,7 +224,7 @@ select:focus-visible {
 }
 
 
-/* Ajustes de alineaciÃ³n visual */
+/* Ajustes de alineaciÃƒÂ³n visual */
 header a { transition: color .2s ease, opacity .2s ease; }
 header a:hover { color: var(--gold-bright) !important; }
 
@@ -395,17 +395,17 @@ header a:hover { color: var(--gold-bright) !important; }
 }
 
 /* =========================================================
-   Ajuste automÃ¡tico a smartphones
+   Ajuste automÃƒÂ¡tico a smartphones
    ========================================================= */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
-/* Paneles de administraciÃ³n de dos columnas: en pantallas chicas se apilan */
+/* Paneles de administraciÃƒÂ³n de dos columnas: en pantallas chicas se apilan */
 @media (max-width: 900px) {
   .admin-two-col { grid-template-columns: minmax(0, 1fr) !important; gap: 1.5rem !important; }
 }
 
-/* Las pestaÃ±as del panel se deslizan si no caben; el difuminado a la derecha
-   avisa que hay más pestañas aunque no se vean completas (p. ej. "Clientes" cortada) */
+/* Las pestaÃƒÂ±as del panel se deslizan si no caben; el difuminado a la derecha
+   avisa que hay mÃ¡s pestaÃ±as aunque no se vean completas (p. ej. "Clientes" cortada) */
 .admin-tabs {
   overflow-x: auto;
   white-space: nowrap;
@@ -419,16 +419,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Con menos de 16 px, iPhone hace zoom solo al tocar un campo */
   input, select, textarea { font-size: 16px; }
 
-  /* Botones mÃ¡s fÃ¡ciles de tocar con el dedo */
+  /* Botones mÃƒÂ¡s fÃƒÂ¡ciles de tocar con el dedo */
   .btn { min-height: 42px; }
   .icon-btn { width: 42px !important; height: 42px !important; }
 
-  /* Filas con nombre + botones: los botones pasan a otra lÃ­nea si no caben */
+  /* Filas con nombre + botones: los botones pasan a otra lÃƒÂ­nea si no caben */
   .admin-row { flex-wrap: wrap !important; gap: .75rem !important; }
   .admin-actions { width: 100%; }
   .admin-actions .btn { flex: 1 1 auto; }
 
-  /* Enlaces del menÃº superior con Ã¡rea de toque mÃ¡s grande */
+  /* Enlaces del menÃƒÂº superior con ÃƒÂ¡rea de toque mÃƒÂ¡s grande */
   header nav a:not(.btn) { padding: .45rem .35rem !important; }
 
   /* Tabla de citas del admin: cada cita se ve como una tarjeta */
@@ -503,7 +503,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
 }
 
-/* Acercar navbar un poco más a los extremos */
+/* Acercar navbar un poco mÃ¡s a los extremos */
 @media (min-width: 901px) {
   header > .container {
     max-width: 1560px !important;
@@ -511,7 +511,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
 }
 
-/* Acercar navbar un poco más a los extremos */
+/* Acercar navbar un poco mÃ¡s a los extremos */
 @media (min-width: 901px) {
   header > .container {
     max-width: 1560px !important;
@@ -865,7 +865,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
 }
 
-/* Celulares muy pequeños */
+/* Celulares muy pequeÃ±os */
 @media (max-width: 380px) {
 
   .home-hero-title {
@@ -1243,7 +1243,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
 }
 
-/* Celulares muy pequeños */
+/* Celulares muy pequeÃ±os */
 @media (max-width: 380px) {
 
   .loyalty-admin-card {
@@ -1459,3 +1459,42 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     transform: none !important;
   }
 }
+
+/* THE ELY BARBER - ENCABEZADO FIJO */
+header.site-header {
+  position: relative !important;
+  top: 0 !important;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 10000;
+  transform: none !important;
+}
+
+/* Evitar movimientos del logo */
+.navbar-brand,
+.navbar-brand:hover,
+.navbar-brand .navbar-logo,
+.navbar-brand:hover .navbar-logo {
+  transform: none !important;
+  transition: none !important;
+}
+
+
+
+
+
+
+/* ENCABEZADO CON DESPLAZAMIENTO NORMAL */
+header.site-header {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+body {
+  padding-top: 0 !important;
+}
+

@@ -1,4 +1,4 @@
-﻿import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
+import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api";
@@ -6,6 +6,19 @@ import { api } from "../api";
 const gold = "#d6a94f";
 const lightGold = "#f5d77a";
 const darkGold = "#8f6717";
+
+const formatVisitDateTime = (value) => {
+  if (!value) return "Fecha anterior no registrada";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+
+  return new Intl.DateTimeFormat("es-MX", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "America/Cancun",
+  }).format(date);
+};
 
 export default function LoyaltyCard() {
   const { publicCode } = useParams();
@@ -52,7 +65,10 @@ export default function LoyaltyCard() {
 
   const goal = card.stampsGoal || 10;
   const stamps = card.stamps || 0;
-  const completed = stamps >= goal || card.rewardsAvailable > 0;
+  const completed = Number(card.rewardsAvailable || 0) > 0;
+  const visitHistory = (card.history || [])
+    .filter((item) => item.action === "stamp_added")
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
   return (
     <div style={styles.screen}>
@@ -107,7 +123,7 @@ export default function LoyaltyCard() {
             const number = index + 1;
             const active = index < stamps;
             const freeCutPrize = number === goal;
-            const discountPrize = number === 5 && !freeCutPrize;
+            const discountPrize = number === 5 && !freeCutPrize && card.discountActive && Number(card.rewardsAvailable || 0) === 0;
             const prize = freeCutPrize || discountPrize;
 
             return (
@@ -169,6 +185,43 @@ export default function LoyaltyCard() {
             </div>
           )}
         </div>
+
+        <section style={{ marginTop: 22, padding: 14, border: `1px solid ${darkGold}`, borderRadius: 10, background: "#101010" }}>
+          <h2 style={{ color: lightGold, fontSize: 15, letterSpacing: "0.08em", margin: "0 0 12px" }}>
+            HISTORIAL DE VISITAS
+          </h2>
+
+          {visitHistory.length === 0 ? (
+            <p style={{ color: "#b8b8b8", fontSize: 13, margin: 0 }}>
+              Aún no hay fechas de visitas registradas en esta tarjeta.
+            </p>
+          ) : (
+            <div style={{ display: "grid", gap: 8 }}>
+              {visitHistory.map((item, index) => (
+                <div
+                  key={item._id || `${item.createdAt}-${index}`}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 10,
+                    padding: "9px 10px",
+                    borderRadius: 7,
+                    background: index === 0 ? "#292111" : "#181818"
+                  }}
+                >
+                  <strong style={{ color: index === 0 ? lightGold : "#f2f2f2", fontSize: 13 }}>
+                    {item.visitNumber ? `Visita ${item.visitNumber}` : "Visita registrada"}
+                    {index === 0 ? " - ULTIMA" : ""}
+                  </strong>
+                  <span style={{ color: "#c8c8c8", fontSize: 12, textAlign: "right" }}>
+                    {formatVisitDateTime(item.createdAt)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         <div style={styles.contactButtons}>
           <a

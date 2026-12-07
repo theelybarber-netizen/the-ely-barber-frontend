@@ -110,6 +110,8 @@ export const api = {
   getLoyaltyCard: (publicCode) =>
     request(`/loyalty/card/${publicCode}`),
 
+  updateLoyaltyClient: (id, body, token) =>
+    request(`/loyalty/${id}`, { method: "PATCH", body, token }),
   deleteLoyaltyClient: (id, token) =>
     request(`/loyalty/${id}`, { method: "DELETE", token }),
 };
