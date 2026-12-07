@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --navy-deep: #0d0d0d;
   --navy-panel: #171717;
   --navy-line: #262626;
@@ -1498,3 +1498,83 @@ body {
   padding-top: 0 !important;
 }
 
+
+/* THE ELY BARBER - AJUSTE GENERAL DE TAMANOS */
+.navbar-logo {
+  width: 190px !important;
+  height: 190px !important;
+  object-fit: contain;
+}
+
+.navbar-brand-name {
+  font-size: 4rem !important;
+}
+
+.home-hero-title {
+  font-size: clamp(3.2rem, 6vw, 5.2rem) !important;
+}
+
+.home-hero-subtitle {
+  font-size: 1.12rem !important;
+}
+
+/* ICONOS DE REDES SOCIALES */
+.social-icon {
+  width: 54px !important;
+  height: 54px !important;
+  min-width: 54px !important;
+  font-size: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.social-icon svg {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.footer-socials {
+  gap: 1rem !important;
+}
+
+/* AJUSTES RESPONSIVE */
+@media (max-width: 760px) {
+  .navbar-logo {
+    width: 76px !important;
+    height: 76px !important;
+  }
+
+  .navbar-brand-name {
+    font-size: clamp(1.45rem, 5vw, 1.9rem) !important;
+  }
+
+  .home-hero-title {
+    font-size: clamp(2.5rem, 9vw, 3.6rem) !important;
+  }
+
+  .home-hero-subtitle {
+    font-size: 1.05rem !important;
+  }
+
+  .social-icon {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar-logo {
+    width: 66px !important;
+    height: 66px !important;
+  }
+
+  .navbar-brand-name {
+    font-size: 1.3rem !important;
+  }
+
+  .home-hero-title {
+    font-size: clamp(2.2rem, 9vw, 2.8rem) !important;
+  }
+}

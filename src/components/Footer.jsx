@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
 import { api } from "../api";
 
 const WHATSAPP_URL = "https://wa.me/525660534952";
@@ -84,9 +85,9 @@ export default function Footer() {
           </p>
 
           <div className="footer-socials" aria-label="Redes sociales">
-            <SocialIcon href={SOCIALS.facebook} label="Facebook">f</SocialIcon>
-            <SocialIcon href={SOCIALS.instagram} label="Instagram">◎</SocialIcon>
-            <SocialIcon href={SOCIALS.tiktok} label="TikTok">♪</SocialIcon>
+            <SocialIcon href={SOCIALS.facebook} label="Facebook"><FaFacebookF /></SocialIcon>
+            <SocialIcon href={SOCIALS.instagram} label="Instagram"><FaInstagram /></SocialIcon>
+            <SocialIcon href={SOCIALS.tiktok} label="TikTok"><FaTiktok /></SocialIcon>
           </div>
         </div>
 
@@ -139,9 +140,9 @@ export default function Footer() {
             className="footer-socials footer-hours-socials"
             aria-label="Redes sociales"
           >
-            <SocialIcon href={SOCIALS.facebook} label="Facebook">f</SocialIcon>
-            <SocialIcon href={SOCIALS.instagram} label="Instagram">◎</SocialIcon>
-            <SocialIcon href={SOCIALS.tiktok} label="TikTok">♪</SocialIcon>
+            <SocialIcon href={SOCIALS.facebook} label="Facebook"><FaFacebookF /></SocialIcon>
+            <SocialIcon href={SOCIALS.instagram} label="Instagram"><FaInstagram /></SocialIcon>
+            <SocialIcon href={SOCIALS.tiktok} label="TikTok"><FaTiktok /></SocialIcon>
           </div>
         </div>
       </div>

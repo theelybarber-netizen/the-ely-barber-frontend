@@ -123,7 +123,7 @@ export default function LoyaltyCard() {
             const number = index + 1;
             const active = index < stamps;
             const freeCutPrize = number === goal;
-            const discountPrize = number === 5 && !freeCutPrize && card.discountActive && Number(card.rewardsAvailable || 0) === 0;
+            const discountPrize = number === 5 && !freeCutPrize && card.discountStatus !== "declined" && Number(card.rewardsAvailable || 0) === 0;
             const prize = freeCutPrize || discountPrize;
 
             return (

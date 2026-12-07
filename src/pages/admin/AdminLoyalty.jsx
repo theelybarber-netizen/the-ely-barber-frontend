@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../api";
@@ -452,7 +452,7 @@ export default function AdminLoyalty() {
                     const number = index + 1;
                     const active = index < selected.stamps;
                     const freeCutPrize = number === selected.stampsGoal;
-                    const discountPrize = number === 5 && !freeCutPrize && selected.discountActive && Number(selected.rewardsAvailable || 0) === 0;
+                    const discountPrize = number === 5 && !freeCutPrize && selected.discountStatus !== "declined" && Number(selected.rewardsAvailable || 0) === 0;
                     const prize = freeCutPrize || discountPrize;
 
                     return (
