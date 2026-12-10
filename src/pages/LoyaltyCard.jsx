@@ -108,13 +108,13 @@ export default function LoyaltyCard() {
         {card.discountStatus === "pending" && (
           <div style={{ margin: "14px 0", padding: 12, border: `1px solid ${gold}`, borderRadius: 10, color: lightGold, textAlign: "center" }}>
             <strong>TIENES 50% DE DESCUENTO DISPONIBLE</strong>
-            <div style={{ marginTop: 5, fontSize: 13 }}>Pregunta en The Ely Barber para registrar si deseas utilizarlo o continuar acumulando visitas.</div>
+            <div style={{ marginTop: 5, fontSize: 13 }}>Acude a THE ELY BARBER e indica si deseas utilizar tu descuento del 50% o continuar acumulando visitas.</div>
           </div>
         )}
 
         {card.discountStatus === "declined" && (
           <div style={{ margin: "14px 0", padding: 12, border: `1px solid ${gold}`, borderRadius: 10, color: lightGold, textAlign: "center" }}>
-            CONTINUAS ACUMULANDO TUS VISITAS PARA OBTENER EL CORTE GRATIS.
+            CONTINÚAS ACUMULANDO TUS VISITAS PARA OBTENER EL CORTE GRATIS.
           </div>
         )}
 
@@ -152,7 +152,7 @@ export default function LoyaltyCard() {
                       {freeCutPrize ? (
                         <>CORTE<br />GRATIS</>
                       ) : (
-                        <>50%<br />OFF</>
+                        <>50%<br />DE DESCUENTO</>
                       )}
                     </div>
                   </>
@@ -212,7 +212,7 @@ export default function LoyaltyCard() {
                 >
                   <strong style={{ color: index === 0 ? lightGold : "#f2f2f2", fontSize: 13 }}>
                     {item.visitNumber ? `Visita ${item.visitNumber}` : "Visita registrada"}
-                    {index === 0 ? " - ULTIMA" : ""}
+                    {index === 0 ? " - ÚLTIMA" : ""}
                   </strong>
                   <span style={{ color: "#c8c8c8", fontSize: 12, textAlign: "right" }}>
                     {formatVisitDateTime(item.createdAt)}
@@ -264,7 +264,7 @@ export default function LoyaltyCard() {
             rel="noopener noreferrer"
             style={styles.contactButton}
           >
-            CÃ“MO LLEGAR
+            CÓMO LLEGAR
           </a>
         </div>
       </main>
