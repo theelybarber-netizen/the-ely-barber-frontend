@@ -98,7 +98,7 @@ export default function Booking() {
 
   if (done) {
     const waMessage = `Hola, quiero confirmar mi cita: ${selectedServices.map((s) => s.name).join(" + ")} con ${barber.name} el ${date} a las ${time}. Mi nombre es ${guest.name}.`;
-    const waLink = `https://wa.me/525660362095?text=${encodeURIComponent(waMessage)}`;
+    const waLink = `https://wa.me/525660534952?text=${encodeURIComponent(waMessage)}`;
 
     return (
       <div className="container" style={{ maxWidth: 480, padding: "6rem 1.5rem", textAlign: "center" }}>
